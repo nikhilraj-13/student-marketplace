@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Student account model
+model User {
+  id                String         @id @default(cuid())
+  name              String
+  email             String         @unique
+  passwordHash      String
+  bio               String?
+  phone             String?
+  contactPreference String         @default("in-app only") // "in-app only" | "email" | "phone"
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  listings          Listing[]
+  enquiries         Enquiry[]
+  favorites         Favorite[]
+  notifications     Notification[]
+}
+
+// Marketplace item listing model
+model Listing {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  price       Int?           // Optional when type is "Free" or "Exchange"
+  category    String         // Books | Electronics | Furniture | Stationery | Other
+  condition   String         // New | Like New | Good | Fair
+  type        String         // For Sale | Free | Exchange
+  status      String         @default("Available") // Available | Reserved | Sold
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  sellerId    String
+  seller      User           @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  images      ListingImage[]
+  enquiries   Enquiry[]
+  favorites   Favorite[]
+}
+
+// Up to 5 locally uploaded images per listing (stored in /public/uploads)
+model ListingImage {
+  id        String   @id @default(cuid())
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+// Structured buyer enquiry or price offer (replaces real-time chat)
+model Enquiry {
+  id         String   @id @default(cuid())
+  message    String
+  offerPrice Int?     // Optional offer amount
+  status     String   @default("Pending") // Pending | Accepted | Rejected | Withdrawn
+  reply      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  listingId  String
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  buyerId    String
+  buyer      User     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+}
+
+// Saved listing bookmarks (keeps a fallback title if the listing is deleted)
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  listingId  String?
+  savedTitle String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, listingId])
+}
+
+// In-app notifications for enquiry updates
+model Notification {
+  id        String   @id @default(cuid())
+  text      String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

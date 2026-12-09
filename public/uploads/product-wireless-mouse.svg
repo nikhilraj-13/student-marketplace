@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5cca8"/><stop offset="100%" stop-color="#d2b48c"/></linearGradient>
+    <linearGradient id="mouse" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect y="140" width="800" height="460" fill="url(#desk)"/>
+  <rect x="140" y="190" width="520" height="320" rx="28" fill="#1e293b" fill-opacity="0.08"/>
+  <ellipse cx="385" cy="430" rx="115" ry="30" fill="#000" fill-opacity="0.18"/>
+  <g transform="translate(290,175)">
+    <rect x="10" y="10" width="170" height="260" rx="85" fill="url(#mouse)" stroke="#0f172a" stroke-width="4"/>
+    <path d="M12 115 Q95 105 178 115" stroke="#64748b" stroke-width="3" fill="none"/>
+    <line x1="95" y1="12" x2="95" y2="110" stroke="#0f172a" stroke-width="3"/>
+    <rect x="83" y="42" width="24" height="44" rx="12" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="95" cy="215" r="5" fill="#38bdf8"/>
+  </g>
+  <g transform="translate(525,355)">
+    <rect x="0" y="16" width="38" height="46" rx="6" fill="#0f172a"/>
+    <rect x="6" y="0" width="26" height="20" rx="2" fill="#cbd5e1"/>
+    <rect x="11" y="6" width="5" height="6" fill="#475569"/>
+    <rect x="22" y="6" width="5" height="6" fill="#475569"/>
+  </g>
+</svg>

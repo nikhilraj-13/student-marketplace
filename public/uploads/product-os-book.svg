@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5efe6"/><stop offset="100%" stop-color="#e7dccb"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d7b892"/><stop offset="100%" stop-color="#c39e74"/></linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect y="410" width="800" height="190" fill="url(#wood)"/>
+  <ellipse cx="400" cy="455" rx="205" ry="28" fill="#000" fill-opacity="0.16"/>
+  <g transform="translate(230,115)">
+    <rect x="18" y="34" width="320" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <rect x="0" y="16" width="320" height="318" rx="10" fill="url(#cover)"/>
+    <rect x="0" y="16" width="28" height="318" rx="6" fill="#0b132b"/>
+    <rect x="46" y="48" width="245" height="68" rx="6" fill="#f59e0b"/>
+    <text x="168" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="800" fill="#0f172a">OPERATING SYSTEM</text>
+    <text x="168" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#0f172a">CONCEPTS</text>
+    <text x="168" y="148" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">10TH EDITION • SILBERSCHATZ</text>
+    <circle cx="168" cy="230" r="46" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 6"/>
+    <circle cx="168" cy="230" r="22" fill="#38bdf8" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="3"/>
+    <rect x="64" y="295" width="208" height="8" rx="4" fill="#334155"/>
+  </g>
+</svg>
