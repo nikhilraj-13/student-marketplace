@@ -30,6 +30,11 @@ export function formatDate(date: Date | string): string {
   })
 }
 
+// Validate 24-character hex MongoDB ObjectId strings before querying Prisma
+export function isValidObjectId(id: string | null | undefined): id is string {
+  return typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id)
+}
+
 // Convert timestamp into friendly relative time (e.g. "2 hours ago")
 export function timeAgo(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date

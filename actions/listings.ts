@@ -6,6 +6,7 @@ import { del } from "@vercel/blob"
 import { revalidatePath } from "next/cache"
 import { getCurrentUser } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
+import { isValidObjectId } from "@/lib/utils"
 import {
   CATEGORIES,
   CONDITIONS,
@@ -200,6 +201,10 @@ export async function updateListing(id: string, formData: FormData) {
     return { error: "You must be logged in to update a listing.", success: false }
   }
 
+  if (!isValidObjectId(id)) {
+    return { error: "Listing not found.", success: false }
+  }
+
   const existing = await prisma.listing.findUnique({
     where: { id },
   })
@@ -282,6 +287,10 @@ export async function updateListingStatus(id: string, status: string) {
     return { error: "Authentication required.", success: false }
   }
 
+  if (!isValidObjectId(id)) {
+    return { error: "Listing not found.", success: false }
+  }
+
   if (!LISTING_STATUSES.includes(status as ListingStatus)) {
     return { error: "Invalid status.", success: false }
   }
@@ -319,6 +328,10 @@ export async function toggleListingActive(id: string) {
     return { error: "Authentication required.", success: false }
   }
 
+  if (!isValidObjectId(id)) {
+    return { error: "Listing not found.", success: false }
+  }
+
   const existing = await prisma.listing.findUnique({
     where: { id },
   })
@@ -352,6 +365,10 @@ export async function deleteListing(id: string) {
     return { error: "Authentication required.", success: false }
   }
 
+  if (!isValidObjectId(id)) {
+    return { error: "Listing not found.", success: false }
+  }
+
   const existing = await prisma.listing.findUnique({
     where: { id },
     include: { images: { select: { url: true } } },
@@ -362,6 +379,16 @@ export async function deleteListing(id: string) {
   }
 
   try {
+    // Detach saved favorites so they remain visible as "No longer available"
+    await prisma.favorite.updateMany({
+      where: { listingId: id },
+      data: { listingId: null },
+    })
+
+    // Remove child images and enquiries cleanly in MongoDB before deleting listing
+    await prisma.listingImage.deleteMany({ where: { listingId: id } })
+    await prisma.enquiry.deleteMany({ where: { listingId: id } })
+
     await prisma.listing.delete({
       where: { id },
     })

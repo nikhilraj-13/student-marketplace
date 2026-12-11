@@ -1,13 +1,13 @@
 # CampusSwap — Second-Hand Marketplace for Students
 
-CampusSwap is a second-hand campus marketplace built with Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL + Prisma ORM, NextAuth credentials authentication, and Vercel Blob cloud image storage.
+CampusSwap is a second-hand campus marketplace built with Next.js (App Router), TypeScript, Tailwind CSS, MongoDB + Prisma ORM, NextAuth credentials authentication, and Vercel Blob cloud image storage.
 
 ---
 
 ## Tech Stack
 - **Next.js 16 (App Router)** + TypeScript
 - **Tailwind CSS v4**
-- **PostgreSQL** with **Prisma ORM** (Neon, Supabase, Vercel Postgres, or local Postgres)
+- **MongoDB** with **Prisma ORM** (MongoDB Atlas free tier or local MongoDB replica set)
 - **NextAuth v5** (Email + Password Credentials)
 - **Cloud Image Storage** via **Vercel Blob** (`@vercel/blob`), with automatic `/public/uploads` fallback in local dev
 
@@ -21,18 +21,18 @@ npm install
 ```
 
 ### 2. Environment Variables
-Copy `.env.example` to `.env` and fill in your PostgreSQL connection string and auth secret:
+Copy `.env.example` to `.env` and fill in your MongoDB connection string (including a database name like `/campusswap`) and auth secret:
 ```bash
 cp .env.example .env
 ```
 ```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/campusswap?sslmode=require"
+DATABASE_URL="mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/campusswap?retryWrites=true&w=majority"
 AUTH_SECRET="replace-with-a-random-32-byte-secret"
 BLOB_READ_WRITE_TOKEN=""
 ```
 *(Tip: generate `AUTH_SECRET` with `openssl rand -base64 32`. Leaving `BLOB_READ_WRITE_TOKEN` empty in local dev automatically saves uploads to `/public/uploads/`.)*
 
-### 3. Push Database Schema & Generate Prisma Client
+### 3. Push Database Indexes & Generate Prisma Client
 ```bash
 npx prisma generate
 npx prisma db push
@@ -51,19 +51,24 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Deploying to Vercel (PostgreSQL + Vercel Blob)
+## Deploying to Render or Vercel (MongoDB Atlas)
 
-1. **Push your repository to GitHub.**
-2. **Create a PostgreSQL database** (for example, in Vercel Storage → **Neon** / **Postgres**, or on [neon.tech](https://neon.tech)) and copy its `DATABASE_URL`.
-3. **Import your GitHub repo in Vercel** and set these Environment Variables:
-   - `DATABASE_URL` = your PostgreSQL connection string
-   - `AUTH_SECRET` = random string from `openssl rand -base64 32`
-4. **Create & link a Vercel Blob store** in your Vercel project (**Storage → Create → Blob**). Vercel automatically adds `BLOB_READ_WRITE_TOKEN` to your environment variables.
-5. **Deploy!** (`postinstall` and `build` run `prisma generate && next build` automatically).
-6. **Push the schema & seed data once** against your production `DATABASE_URL`:
+1. **Create a free MongoDB cluster** at [mongodb.com/atlas](https://www.mongodb.com/atlas) (M0 Free Tier).
+   - Under **Network Access**, allow access from anywhere (`0.0.0.0/0`) for Render/Vercel serverless IPs.
+   - Copy the connection string and make sure it includes the database name before `?` (e.g. `.../campusswap?retryWrites=true&w=majority`).
+2. **Push your repository to GitHub.**
+3. **Configure your host (Render or Vercel):**
+   - **Environment Variables:**
+     - `DATABASE_URL` = your MongoDB Atlas URI
+     - `AUTH_SECRET` = random string from `openssl rand -base64 32`
+     - `BLOB_READ_WRITE_TOKEN` = *(optional on Render with Persistent Disk, required on Vercel serverless via Storage → Blob)*
+   - **On Render:**
+     - **Build Command:** `npm install && npm run build`
+     - **Start Command:** `npx prisma db push && npm run start`
+4. **Seed the database once** from your local terminal:
    ```bash
-   DATABASE_URL="your-postgres-url" npx prisma db push
-   DATABASE_URL="your-postgres-url" npx prisma db seed
+   DATABASE_URL="your-mongodb-atlas-uri" npx prisma db push
+   DATABASE_URL="your-mongodb-atlas-uri" npx prisma db seed
    ```
 
 ---

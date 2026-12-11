@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { getCurrentUser } from "@/lib/session"
+import { isValidObjectId } from "@/lib/utils"
 import type { Prisma } from "@prisma/client"
 
 export interface MarketplaceFilters {
@@ -14,6 +15,7 @@ export interface MarketplaceFilters {
 
 // Get unread notification count for a student
 export async function getUnreadNotificationsCount(userId: string): Promise<number> {
+  if (!isValidObjectId(userId)) return 0
   try {
     return await prisma.notification.count({
       where: {
@@ -29,6 +31,7 @@ export async function getUnreadNotificationsCount(userId: string): Promise<numbe
 
 // Get recent notifications for the header bell dropdown
 export async function getRecentNotifications(userId: string, limit: number = 6) {
+  if (!isValidObjectId(userId)) return []
   try {
     return await prisma.notification.findMany({
       where: { userId },
@@ -43,6 +46,7 @@ export async function getRecentNotifications(userId: string, limit: number = 6) 
 
 // Get user profile details
 export async function getUserProfile(userId: string) {
+  if (!isValidObjectId(userId)) return null
   return await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -59,7 +63,7 @@ export async function getUserProfile(userId: string) {
 
 // Helper to get a student's active favorite listing IDs as a Set
 async function getUserFavoriteIdSet(userId?: string): Promise<Set<string>> {
-  if (!userId) return new Set()
+  if (!isValidObjectId(userId)) return new Set()
   const userFavorites = await prisma.favorite.findMany({
     where: { userId, listingId: { not: null } },
     select: { listingId: true },
@@ -176,6 +180,8 @@ export async function getMarketplaceListings(filters: MarketplaceFilters) {
 
 // Fetch single listing details with images, seller info, buyer's prior enquiries, and favorite status
 export async function getListingDetails(id: string) {
+  if (!isValidObjectId(id)) return null
+
   const listing = await prisma.listing.findUnique({
     where: { id },
     include: {
@@ -200,13 +206,11 @@ export async function getListingDetails(id: string) {
   let isFavorited = false
   let buyerEnquiries: Awaited<ReturnType<typeof prisma.enquiry.findMany>> = []
 
-  if (currentUser?.id) {
-    const fav = await prisma.favorite.findUnique({
+  if (currentUser?.id && isValidObjectId(currentUser.id)) {
+    const fav = await prisma.favorite.findFirst({
       where: {
-        userId_listingId: {
-          userId: currentUser.id,
-          listingId: listing.id,
-        },
+        userId: currentUser.id,
+        listingId: listing.id,
       },
     })
     isFavorited = Boolean(fav)
@@ -236,6 +240,7 @@ export async function getSimilarListings(
   currentId: string,
   currentPrice?: number | null
 ) {
+  if (!isValidObjectId(currentId)) return []
   const candidates = await prisma.listing.findMany({
     where: {
       category,
@@ -280,6 +285,7 @@ export async function getSimilarListings(
 
 // Fetch user's favorites safely (handles sold, deactivated, and deleted listings)
 export async function getUserFavorites(userId: string) {
+  if (!isValidObjectId(userId)) return []
   const favorites = await prisma.favorite.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
@@ -316,6 +322,7 @@ export async function getUserFavorites(userId: string) {
 
 // Fetch seller profile with active items and past/sold listing history
 export async function getSellerWithListings(sellerId: string) {
+  if (!isValidObjectId(sellerId)) return null
   const seller = await prisma.user.findUnique({
     where: { id: sellerId },
     select: {
@@ -368,6 +375,19 @@ export async function getSellerWithListings(sellerId: string) {
 
 // Dashboard statistics and user listings
 export async function getDashboardData(userId: string) {
+  if (!isValidObjectId(userId)) {
+    return {
+      stats: {
+        activeCount: 0,
+        reservedCount: 0,
+        soldCount: 0,
+        inactiveCount: 0,
+        pendingEnquiriesCount: 0,
+        pendingOffersCount: 0,
+      },
+      listings: [],
+    }
+  }
   const listings = await prisma.listing.findMany({
     where: { sellerId: userId },
     orderBy: { createdAt: "desc" },
@@ -422,6 +442,9 @@ export async function getDashboardData(userId: string) {
 
 // Enquiries received and sent for user
 export async function getUserEnquiries(userId: string) {
+  if (!isValidObjectId(userId)) {
+    return { received: [], sent: [] }
+  }
   const received = await prisma.enquiry.findMany({
     where: {
       listing: { sellerId: userId },
@@ -494,6 +517,7 @@ export async function getUserEnquiries(userId: string) {
 
 // User notifications
 export async function getUserNotifications(userId: string) {
+  if (!isValidObjectId(userId)) return []
   return await prisma.notification.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },

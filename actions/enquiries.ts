@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { getCurrentUser } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
+import { isValidObjectId } from "@/lib/utils"
 
 // Send an enquiry or optional price offer on a listing (non-owners only)
 export async function createEnquiry(formData: FormData) {
@@ -15,8 +16,8 @@ export async function createEnquiry(formData: FormData) {
   const message = ((formData.get("message") as string) || "").trim()
   const offerPriceRaw = ((formData.get("offerPrice") as string) || "").trim()
 
-  if (!listingId) {
-    return { error: "Listing ID is required.", success: false }
+  if (!isValidObjectId(listingId)) {
+    return { error: "Invalid listing ID.", success: false }
   }
 
   if (message.length < 5) {
@@ -95,6 +96,10 @@ export async function respondToEnquiry(data: {
 
   const { enquiryId, status, reply } = data
 
+  if (!isValidObjectId(enquiryId)) {
+    return { error: "Enquiry not found.", success: false }
+  }
+
   const enquiry = await prisma.enquiry.findUnique({
     where: { id: enquiryId },
     include: {
@@ -164,6 +169,10 @@ export async function withdrawEnquiry(enquiryId: string) {
   const user = await getCurrentUser()
   if (!user?.id) {
     return { error: "Authentication required.", success: false }
+  }
+
+  if (!isValidObjectId(enquiryId)) {
+    return { error: "Enquiry not found.", success: false }
   }
 
   const enquiry = await prisma.enquiry.findUnique({

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { getCurrentUser } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
+import { isValidObjectId } from "@/lib/utils"
 
 // Toggle favorite on a listing for the logged-in student
 export async function toggleFavorite(listingId: string | null) {
@@ -12,17 +13,15 @@ export async function toggleFavorite(listingId: string | null) {
     return { error: "Please log in to save favorites.", success: false }
   }
 
-  if (!listingId) {
-    return { error: "Listing ID is required.", success: false }
+  if (!isValidObjectId(listingId)) {
+    return { error: "Invalid listing ID.", success: false }
   }
 
   try {
-    const existing = await prisma.favorite.findUnique({
+    const existing = await prisma.favorite.findFirst({
       where: {
-        userId_listingId: {
-          userId: user.id,
-          listingId,
-        },
+        userId: user.id,
+        listingId,
       },
     })
 
@@ -63,6 +62,10 @@ export async function removeFavoriteById(favoriteId: string) {
   const user = await getCurrentUser()
   if (!user?.id) {
     return { error: "Please log in.", success: false }
+  }
+
+  if (!isValidObjectId(favoriteId)) {
+    return { error: "Invalid favorite ID.", success: false }
   }
 
   try {

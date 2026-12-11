@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { redirect, notFound } from "next/navigation"
 import { getCurrentUser } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
+import { isValidObjectId } from "@/lib/utils"
 import { ListingForm } from "@/components/ListingForm"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
@@ -30,6 +31,10 @@ async function EditListingContent({ params }: EditListingPageProps) {
 
   if (!user) {
     redirect(`/login?callbackUrl=/listings/${id}/edit`)
+  }
+
+  if (!isValidObjectId(id)) {
+    notFound()
   }
 
   const listing = await prisma.listing.findUnique({
